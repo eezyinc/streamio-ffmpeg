@@ -2,7 +2,7 @@ require 'open3'
 
 module FFMPEG
   class Transcoder
-    attr_reader :command, :input
+    attr_reader :command, :input, :status, :output
 
     @@timeout = 30
 
@@ -91,7 +91,8 @@ module FFMPEG
             stderr.each('size=', &next_line)
           end
 
-        @errors << "ffmpeg returned non-zero exit code" unless wait_thr.value.success?
+        @status = wait_thr.value
+        @errors << "ffmpeg returned non-zero exit code" unless @status.success?
 
         rescue Timeout::Error => e
           FFMPEG.logger.error "Process hung...\n@command\n#{command}\nOutput\n#{@output}\n"
