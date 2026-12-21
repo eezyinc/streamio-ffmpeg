@@ -51,6 +51,20 @@ module FFMPEG
           end
         end
 
+        context 'after a run' do
+          let(:transcoder) { Transcoder.new(movie, "#{tmp_path}/awesome.flv") }
+
+          before { transcoder.run }
+
+          it 'exposes the exit status' do
+            expect(transcoder.status).to be_success
+          end
+
+          it "exposes ffmpeg's output" do
+            expect(transcoder.output).to include('Output #0')
+          end
+        end
+
         context 'when ffmpeg crashes' do
           it 'should fail when ffmpeg exits with non-zero code' do
             expect(FFMPEG.logger).to receive(:error)
